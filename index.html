@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <meta name="theme-color" content="#0a0a1a">
+    <title>T-Help - Focus Assistant</title>
+    <style>
+        /* ===== BASE ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0a1a;
+            color: #f0ecff;
+            display: flex;
+            justify-content: center;
+            padding: 16px;
+            min-height: 100vh;
+        }
+        .app-container {
+            max-width: 480px;
+            width: 100%;
+            padding-bottom: 80px;
+        }
+
+        /* ===== AUTH ===== */
+        .auth-container {
+            background: #1a1430;
+            padding: 40px 30px;
+            border-radius: 24px;
+            border: 1px solid #3a2a5a;
+            text-align: center;
+        }
+        .auth-container h1 { font-size: 2.8rem; color: #a78bfa; }
+        .auth-container .subtitle { color: #b8a8d8; margin-bottom: 25px; }
+        .auth-container input {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 12px;
+            border: 2px solid #3a2a5a;
+            background: #120b20;
+            color: #f0ecff;
+            font-size: 1rem;
+            margin-bottom: 12px;
+        }
+        .auth-container input:focus { border-color: #8b5cf6; outline: none; }
+        .auth-container .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            background: #7c3aed;
+            color: white;
+            transition: all 0.3s;
+        }
+        .auth-container .btn:hover { background: #6d28d9; }
+        .auth-container .links { margin-top: 16px; color: #b8a8d8; font-size: 0.85rem; }
+        .auth-container .links a { color: #a78bfa; text-decoration: none; cursor: pointer; }
+        .auth-container .demo-hint {
+            font-size: 0.75rem;
+            color: #7a6a9a;
+            margin-top: 10px;
+            padding: 8px;
+            background: #120b20;
+            border-radius: 8px;
+        }
+        .hidden { display: none !important; }
+
+        /* ===== TOAST ===== */
+        .toast {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            animation: slideDown 0.3s ease-out;
+        }
+        .toast-success { background: #2d1b4e; color: #c4b5fd; border-left: 4px solid #8b5cf6; }
+        .toast-error { background: #4a1a2a; color: #fca5a5; border-left: 4px solid #ef4444; }
+        .toast-info { background: #1a2a4a; color: #93c5fd; border-left: 4px solid #60a5fa; }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            margin-bottom: 16px;
+        }
+        .header h1 { font-size: 1.8rem; color: #a78bfa; }
+        .header .user-info { display: flex; align-items: center; gap: 10px; }
+        .header .user-info span { color: #b8a8d8; font-size: 0.85rem; }
+        .header .user-info .logout-btn {
+            color: #f87171;
+            background: none;
+            border: none;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ===== FOCUS CARD ===== */
+        .focus-card {
+            background: linear-gradient(135deg, #1a1430 0%, #2a1a4a 100%);
+            border-radius: 20px;
+            padding: 24px 20px;
+            text-align: center;
+            margin-bottom: 16px;
+            border: 1px solid #7c3aed;
+        }
+        .focus-card .time {
+            font-size: 4rem;
+            font-weight: 700;
+            color: #c4b5fd;
+            display: block;
+            line-height: 1.1;
+        }
+        .focus-card .label {
+            color: #b8a8d8;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+        .focus-card .sub { color: #7a6a9a; font-size: 0.8rem; margin-top: 4px; }
+        .focus-card .energy-tip {
+            margin-top: 8px;
+            padding: 6px 12px;
+            background: #120b20;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: #c4b5fd;
+            display: inline-block;
+            border: 1px solid #3a2a5a;
+        }
+
+        /* ===== TIMER ===== */
+        .timer-section {
+            background: #1a1430;
+            border-radius: 16px;
+            border: 1px solid #3a2a5a;
+            padding: 16px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        .timer-section .timer-display {
+            font-size: 3.5rem;
+            font-weight: 700;
+            color: #a78bfa;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 2px;
+        }
+        .timer-section .timer-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .timer-section .timer-buttons button {
+            padding: 10px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .timer-start { background: #7c3aed; color: white; }
+        .timer-start:hover { background: #6d28d9; }
+        .timer-start.running { background: #dc2626; }
+        .timer-start.running:hover { background: #b91c1c; }
+        .timer-reset { background: #2a1a4a; color: #b8a8d8; }
+        .timer-reset:hover { background: #3a2a5a; }
+        .timer-section .timer-label {
+            font-size: 0.7rem;
+            color: #7a6a9a;
+            margin-top: 4px;
+        }
+
+        /* ===== ENERGY ===== */
+        .energy-section {
+            background: #1a1430;
+            border-radius: 14px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border: 1px solid #3a2a5a;
+        }
+        .energy-section .label {
+            font-size: 0.75rem;
+            color: #b8a8d8;
+            margin-bottom: 6px;
+        }
+        .energy-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .energy-buttons button {
+            flex: 1;
+            padding: 8px;
+            border: 2px solid #3a2a5a;
+            border-radius: 10px;
+            background: #120b20;
+            color: #b8a8d8;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .energy-buttons button:hover { border-color: #a78bfa; }
+        .energy-buttons button.active {
+            border-color: #7c3aed;
+            background: #1a1430;
+            color: white;
+        }
+
+        /* ===== PRIORITY CARD ===== */
+        .priority-card {
+            background: #1a1430;
+            border-radius: 16px;
+            border: 1px solid #3a2a5a;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .priority-card .badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .badge-high { background: #4a1a2a; color: #fca5a5; }
+        .badge-medium { background: #3a2a1a; color: #fcd34d; }
+        .badge-low { background: #1a2a2a; color: #6ee7b7; }
+        .priority-card .title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 4px 0 2px 0;
+        }
+        .priority-card .meta { color: #b8a8d8; font-size: 0.8rem; margin-bottom: 10px; }
+        .priority-card .actions {
+            display: flex;
+            gap: 8px;
+        }
+        .priority-card .actions button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-start { background: #7c3aed; color: white; }
+        .btn-start:hover { background: #6d28d9; }
+        .btn-snooze { background: #2a1a4a; color: #b8a8d8; }
+        .btn-snooze:hover { background: #3a2a5a; }
+
+        /* ===== TASK LIST ===== */
+        .task-list {
+            background: #1a1430;
+            border-radius: 16px;
+            border: 1px solid #3a2a5a;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .task-list .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .task-list .header-row h2 {
+            font-size: 0.95rem;
+            color: #b8a8d8;
+        }
+        .task-list .header-row .add-btn {
+            background: #7c3aed;
+            border: none;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .task-list .header-row .add-btn:hover { background: #6d28d9; transform: scale(1.05); }
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 12px;
+            background: #120b20;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            gap: 10px;
+            border-left: 3px solid #7c3aed;
+        }
+        .task-item .info { flex: 1; min-width: 0; }
+        .task-item .info .title {
+            font-size: 0.9rem;
+            font-weight: 500;
+            word-break: break-word;
+        }
+        .task-item .info .meta {
+            font-size: 0.65rem;
+            color: #7a6a9a;
+            margin-top: 1px;
+        }
+        .task-item .btn-group {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+        .task-item .btn-group button {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-done { background: #2d1b4e; color: #c4b5fd; }
+        .btn-done:hover { background: #3a2a5a; }
+        .btn-del { background: #4a1a2a; color: #fca5a5; }
+        .btn-del:hover { background: #5a1a2a; }
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: #7a6a9a;
+            font-size: 0.85rem;
+        }
+
+        /* ===== WEEKLY VIEW ===== */
+        .weekly-view {
+            background: #1a1430;
+            border-radius: 16px;
+            border: 1px solid #3a2a5a;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .weekly-view h2 {
+            font-size: 0.95rem;
+            color: #b8a8d8;
+            margin-bottom: 10px;
+        }
+        .weekly-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+        .weekly-day {
+            text-align: center;
+            padding: 6px 2px;
+            background: #120b20;
+            border-radius: 8px;
+            font-size: 0.7rem;
+        }
+        .weekly-day .day-name {
+            color: #7a6a9a;
+            font-size: 0.6rem;
+            text-transform: uppercase;
+        }
+        .weekly-day .day-num {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #f0ecff;
+        }
+        .weekly-day .day-dots {
+            font-size: 0.6rem;
+            margin-top: 2px;
+        }
+        .weekly-day.today { border: 1px solid #8b5cf6; }
+        .weekly-day.done { background: #2d1b4e; }
+        .weekly-day.done .day-num { color: #c4b5fd; }
+        .weekly-day .day-tasks { font-size: 0.5rem; color: #7a6a9a; margin-top: 2px; }
+
+        /* ===== VOICE ===== */
+        .voice-section {
+            background: #1a1430;
+            border-radius: 16px;
+            border: 1px solid #3a2a5a;
+            padding: 14px 16px;
+            margin-bottom: 16px;
+        }
+        .voice-section .label {
+            font-size: 0.75rem;
+            color: #b8a8d8;
+            margin-bottom: 6px;
+        }
+        .voice-input-group {
+            display: flex;
+            gap: 8px;
+        }
+        .voice-input-group input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 2px solid #3a2a5a;
+            background: #120b20;
+            color: #f0ecff;
+            font-size: 0.9rem;
+        }
+        .voice-input-group input:focus { border-color: #8b5cf6; outline: none; }
+        .voice-input-group button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #7c3aed;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .voice-input-group button:hover { background: #6d28d9; }
+        .voice-response {
+            margin-top: 8px;
+            padding: 10px 14px;
+            background: #120b20;
+            border-radius: 10px;
+            border-left: 3px solid #c4b5fd;
+            font-size: 0.85rem;
+            white-space: pre-wrap;
+            display: none;
+        }
+        .voice-response.show { display: block; }
+
+        /* ===== BOTTOM NAV ===== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1a1430;
+            border-top: 1px solid #3a2a5a;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0 12px 0;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .bottom-nav button {
+            background: none;
+            border: none;
+            color: #7a6a9a;
+            font-size: 0.65rem;
+            text-align: center;
+            padding: 4px 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .bottom-nav button .icon { font-size: 1.4rem; display: block; }
+        .bottom-nav button.active { color: #a78bfa; }
+        .bottom-nav button:hover { color: #f0ecff; }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: #1a1430;
+            border-radius: 20px;
+            border: 1px solid #3a2a5a;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal h2 { font-size: 1.2rem; margin-bottom: 16px; color: #a78bfa; }
+        .modal .form-group { margin-bottom: 14px; }
+        .modal .form-group label {
+            display: block;
+            color: #b8a8d8;
+            font-size: 0.8rem;
+            margin-bottom: 4px;
+        }
+        .modal .form-group input,
+        .modal .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 2px solid #3a2a5a;
+            background: #120b20;
+            color: #f0ecff;
+            font-size: 0.95rem;
+        }
+        .modal .form-group input:focus,
+        .modal .form-group select:focus {
+            border-color: #8b5cf6;
+            outline: none;
+        }
+        .modal .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+        .modal .btn-row button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .modal .btn-row .btn-primary { background: #7c3aed; color: white; }
+        .modal .btn-row .btn-primary:hover { background: #6d28d9; }
+        .modal .btn-row .btn-secondary { background: #2a1a4a; color: #b8a8d8; }
+        .modal .btn-row .btn-secondary:hover { background: #3a2a5a; }
+
+        /* ===== NOTIFICATION BANNER ===== */
+        .notif-banner {
+            background: #2a1a4a;
+            border-radius: 12px;
+            padding: 12px 16px;
+            margin-bottom: 16px;
+            border: 1px solid #7c3aed;
+            display: none;
+            font-size: 0.85rem;
+            color: #c4b5fd;
+        }
+        .notif-banner .btn {
+            background: #7c3aed;
+            border: none;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        .notif-banner .btn:hover { background: #6d28d9; }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #0a0a1a; }
+        ::-webkit-scrollbar-thumb { background: #3a2a5a; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app">
+
+    <!-- ========================================================= -->
+    <!--                    AUTH: LOGIN                             -->
+    <!-- ========================================================= -->
+    <div id="loginPage" class="auth-container">
+        <h1>🆘</h1>
+        <p class="subtitle">T-Help · Your Focus Assistant</p>
+        <div id="loginToast"></div>
+        <form id="loginForm" onsubmit="login(event)">
+            <input type="text" id="loginUsername" placeholder="Username" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button type="submit" class="btn">🚀 Enter</button>
+        </form>
+        <div class="links">
+            <p>New? <a onclick="showPage('registerPage')">Create account</a></p>
+            <div class="demo-hint">demo / demo123 &nbsp;·&nbsp; admin / admin123</div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!--                    AUTH: REGISTER                          -->
+    <!-- ========================================================= -->
+    <div id="registerPage" class="auth-container hidden">
+        <h1>🆘</h1>
+        <p class="subtitle">Create your T-Help account</p>
+        <div id="registerToast"></div>
+        <form id="registerForm" onsubmit="register(event)">
+            <input type="text" id="regFullName" placeholder="Full Name" required>
+            <input type="text" id="regUsername" placeholder="Username" required>
+            <input type="email" id="regEmail" placeholder="Email" required>
+            <input type="password" id="regPassword" placeholder="Password" required>
+            <button type="submit" class="btn">🚀 Create Account</button>
+        </form>
+        <div class="links">
+            <p>Have an account? <a onclick="showPage('loginPage')">Sign In</a></p>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!--                    MAIN DASHBOARD                          -->
+    <!-- ========================================================= -->
+    <div id="dashboardPage" class="hidden">
+
+        <!-- HEADER -->
+        <div class="header">
+            <h1>🆘 T-Help</h1>
+            <div class="user-info">
+                <span id="userNameDisplay">User</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div id="dashToast"></div>
+
+        <!-- NOTIFICATION BANNER -->
+        <div class="notif-banner" id="notifBanner">
+            🔔 Get daily reminders at 9am
+            <button class="btn" onclick="requestNotification()">Enable</button>
+        </div>
+
+        <!-- FOCUS CARD -->
+        <div class="focus-card">
+            <span class="time" id="focusTime">0h 0m</span>
+            <div class="label">Today's Focus Time</div>
+            <div class="sub" id="taskCount">0 tasks</div>
+            <div class="energy-tip" id="energyTip">💜 You're in your peak energy window!</div>
+        </div>
+
+        <!-- TIMER -->
+        <div class="timer-section">
+            <div class="timer-display" id="timerDisplay">25:00</div>
+            <div class="timer-buttons">
+                <button class="timer-start" id="timerStart" onclick="toggleTimer()">▶ Start</button>
+                <button class="timer-reset" onclick="resetTimer()">↺ Reset</button>
+            </div>
+            <div class="timer-label">Focus Session</div>
+        </div>
+
+        <!-- ENERGY -->
+        <div class="energy-section">
+            <div class="label">⚡ How are you feeling right now?</div>
+            <div class="energy-buttons">
+                <button onclick="setEnergy('low')" id="energy-low">😴 Low</button>
+                <button onclick="setEnergy('medium')" id="energy-medium" class="active">⚡ Medium</button>
+                <button onclick="setEnergy('high')" id="energy-high">🔥 High</button>
+            </div>
+        </div>
+
+        <!-- NEXT PRIORITY -->
+        <div class="priority-card">
+            <div id="priorityContent"></div>
+        </div>
+
+        <!-- TASK LIST -->
+        <div class="task-list">
+            <div class="header-row">
+                <h2>📋 Top 5 Tasks <span id="taskCountBadge">(0)</span></h2>
+                <button class="add-btn" onclick="openModal('taskModal')">+</button>
+            </div>
+            <div id="taskList">
+                <div class="empty-state">✨ No tasks. Tap + to add one!</div>
+            </div>
+        </div>
+
+        <!-- WEEKLY VIEW -->
+        <div class="weekly-view">
+            <h2>📊 This Week <span id="weeklyDoneBadge">(0 done)</span></h2>
+            <div class="weekly-grid" id="weeklyGrid"></div>
+        </div>
+
+        <!-- VOICE COMMAND -->
+        <div class="voice-section">
+            <div class="label">🎤 Voice Command</div>
+            <div class="voice-input-group">
+                <input type="text" id="voiceInput" placeholder='Try "Add task: Buy groceries"' onkeypress="if(event.key==='Enter') sendVoiceCommand()">
+                <button onclick="sendVoiceCommand()">▶</button>
+            </div>
+            <div class="voice-response" id="voiceResponse"></div>
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <div class="bottom-nav">
+            <button class="active" onclick="openModal('taskModal')">
+                <span class="icon">➕</span> Add
+            </button>
+            <button onclick="openModal('timerModal')">
+                <span class="icon">⏱️</span> Timer
+            </button>
+            <button onclick="openModal('profileModal')">
+                <span class="icon">👤</span> Profile
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!--                    MODALS                                  -->
+    <!-- ========================================================= -->
+
+    <!-- TASK MODAL -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal">
+            <h2>➕ Add Task</h2>
+            <form id="taskForm" onsubmit="addTask(event)">
+                <div class="form-group">
+                    <label>What needs to be done?</label>
+                    <input type="text" id="taskTitle" placeholder="e.g. Finish Q3 Report" required>
+                </div>
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select id="taskPriority">
+                        <option value="Low">😴 Low</option>
+                        <option value="Medium" selected>⚡ Medium</option>
+                        <option value="High">🔥 High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Estimated Time (minutes)</label>
+                    <input type="number" id="taskMinutes" value="30" min="5" step="5">
+                </div>
+                <div class="form-group">
+                    <label>Energy Level Required</label>
+                    <select id="taskEnergy">
+                        <option value="Low">😴 Low</option>
+                        <option value="Medium" selected>⚡ Medium</option>
+                        <option value="High">🔥 High</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Day</label>
+                    <select id="taskDay">
+                        <option value="today">Today</option>
+                        <option value="tomorrow">Tomorrow</option>
+                        <option value="week">This Week</option>
+                    </select>
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn-primary">⚡ Add Task</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('taskModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- TIMER MODAL -->
+    <div class="modal-overlay" id="timerModal">
+        <div class="modal" style="text-align:center;">
+            <h2>⏱️ Focus Timer</h2>
+            <div style="font-size:4rem;font-weight:700;color:#a78bfa;margin:20px 0;" id="modalTimerDisplay">25:00</div>
+            <div class="form-group">
+                <label>Minutes</label>
+                <input type="number" id="timerMinutes" value="25" min="1" max="60" onchange="updateModalTimer()">
+            </div>
+            <div class="btn-row">
+                <button class="btn-primary" id="modalTimerStart" onclick="toggleTimer()" style="padding:14px;font-size:1rem;">▶ Start</button>
+                <button class="btn-secondary" onclick="resetTimer();closeModal('timerModal')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div class="modal-overlay" id="profileModal">
+        <div class="modal">
+            <h2>👤 Profile</h2>
+            <form id="profileForm" onsubmit="updateProfile(event)">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="profileName" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="profileEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>New Password (leave blank to keep current)</label>
+                    <input type="password" id="profilePassword" placeholder="Enter new password">
+                </div>
+                <div class="btn-row">
+                    <button type="submit" class="btn-primary">💾 Save</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('profileModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<script>
+// ================================================================
+//                       DATA LAYER (localStorage)
+// ================================================================
+
+function getUsers() {
+    return JSON.parse(localStorage.getItem('thelp_users')) || [];
+}
+function saveUsers(users) {
+    localStorage.setItem('thelp_users', JSON.stringify(users));
+}
+function getTasks() {
+    return JSON.parse(localStorage.getItem('thelp_tasks')) || [];
+}
+function saveTasks(tasks) {
+    localStorage.setItem('thelp_tasks', JSON.stringify(tasks));
+}
+function getCurrentUser() {
+    return JSON.parse(localStorage.getItem('thelp_current_user'));
+}
+function setCurrentUser(user) {
+    localStorage.setItem('thelp_current_user', JSON.stringify(user));
+}
+function clearCurrentUser() {
+    localStorage.removeItem('thelp_current_user');
+}
+
+// ================================================================
+//                       INIT DEMO DATA
+// ================================================================
+function initDemoData() {
+    const users = getUsers();
+    if (users.length === 0) {
+        saveUsers([
+            { id: 1, username: 'demo', password: 'demo123', fullName: 'Demo User', email: 'demo@thelp.com' },
+            { id: 2, username: 'admin', password: 'admin123', fullName: 'Admin', email: 'admin@thelp.com' }
+        ]);
+    }
+    const tasks = getTasks();
+    if (tasks.length === 0) {
+        saveTasks([
+            { id: 1, userId: 1, title: 'Finish Q3 Budget Report', priority: 'High', estimatedMinutes: 45, energyLevel: 'High', status: 'pending', day: 'today', deadline: null },
+            { id: 2, userId: 1, title: "Review Sarah's Proposal", priority: 'Medium', estimatedMinutes: 20, energyLevel: 'Medium', status: 'pending', day: 'today', deadline: null },
+            { id: 3, userId: 1, title: 'Schedule Team Meeting', priority: 'Low', estimatedMinutes: 10, energyLevel: 'Low', status: 'pending', day: 'today', deadline: null },
+            { id: 4, userId: 1, title: 'Update LinkedIn Profile', priority: 'Low', estimatedMinutes: 15, energyLevel: 'Medium', status: 'completed', day: 'thisweek', deadline: null },
+            { id: 5, userId: 1, title: 'Research CRM Tools', priority: 'Medium', estimatedMinutes: 30, energyLevel: 'High', status: 'pending', day: 'thisweek', deadline: null }
+        ]);
+    }
+}
+initDemoData();
+
+// ================================================================
+//                       AUTH FUNCTIONS
+// ================================================================
+function showPage(pageId) {
+    ['loginPage', 'registerPage', 'dashboardPage'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== pageId);
+    });
+}
+
+function login(e) {
+    e.preventDefault();
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    const users = getUsers();
+    const user = users.find(u => u.username === username && u.password === password);
+    if (user) {
+        setCurrentUser(user);
+        showPage('dashboardPage');
+        document.getElementById('userNameDisplay').textContent = user.fullName;
+        renderDashboard();
+        showToast('dashToast', `Welcome back, ${user.fullName}!`, 'success');
+        checkNotificationPermission();
+    } else {
+        showToast('loginToast', '❌ Invalid username or password', 'error');
+    }
+    document.getElementById('loginForm').reset();
+}
+
+function register(e) {
+    e.preventDefault();
+    const fullName = document.getElementById('regFullName').value.trim();
+    const username = document.getElementById('regUsername').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value.trim();
+    const users = getUsers();
+    if (users.find(u => u.username === username)) {
+        showToast('registerToast', '❌ Username already exists', 'error');
+        return;
+    }
+    const newUser = { id: Date.now(), username, password, fullName, email };
+    users.push(newUser);
+    saveUsers(users);
+    showToast('registerToast', '✅ Account created! Please login.', 'success');
+    document.getElementById('registerForm').reset();
+    setTimeout(() => showPage('loginPage'), 1500);
+}
+
+function logout() {
+    clearCurrentUser();
+    showPage('loginPage');
+    showToast('loginToast', '👋 Logged out', 'info');
+}
+
+// ================================================================
+//                       TOAST
+// ================================================================
+function showToast(containerId, message, type = 'info') {
+    const container = document.getElementById(containerId);
+    container.innerHTML = `<div class="toast toast-${type}">${message}</div>`;
+    setTimeout(() => { container.innerHTML = ''; }, 4000);
+}
+
+// ================================================================
+//                       NOTIFICATIONS
+// ================================================================
+function checkNotificationPermission() {
+    if ('Notification' in window && Notification.permission === 'default') {
+        document.getElementById('notifBanner').style.display = 'block';
+    }
+}
+
+function requestNotification() {
+    if ('Notification' in window) {
+        Notification.requestPermission().then(perm => {
+            if (perm === 'granted') {
+                document.getElementById('notifBanner').style.display = 'none';
+                showToast('dashToast', '🔔 Notifications enabled!', 'success');
+                new Notification('🆘 T-Help', { body: 'Daily reminder set for 9am!', icon: '🆘' });
+            }
+        });
+    }
+}
+
+function checkForMorningReminder() {
+    const lastReminder = localStorage.getItem('thelp_last_reminder');
+    const today = new Date().toISOString().split('T')[0];
+    if (lastReminder !== today && 'Notification' in window && Notification.permission === 'granted') {
+        const tasks = getPendingTasks();
+        if (tasks.length > 0) {
+            new Notification('🆘 T-Help Morning Reminder', {
+                body: `You have ${tasks.length} tasks today. Top priority: "${tasks[0].title}"`,
+                icon: '🆘'
+            });
+            localStorage.setItem('thelp_last_reminder', today);
+        }
+    }
+}
+
+// ================================================================
+//                       ENERGY
+// ================================================================
+function setEnergy(level) {
+    document.querySelectorAll('.energy-buttons button').forEach(b => b.classList.remove('active'));
+    document.getElementById(`energy-${level}`).classList.add('active');
+    localStorage.setItem('thelp_energy', level);
+    updateEnergyTip();
+    const messages = {
+        low: '😴 Take it easy. Do small, routine tasks.',
+        medium: '⚡ Good energy! Tackle your priorities.',
+        high: '🔥 High energy! Crush your most important task.'
+    };
+    showToast('dashToast', messages[level], 'info');
+}
+
+function updateEnergyTip() {
+    const energy = localStorage.getItem('thelp_energy') || 'medium';
+    const hour = new Date().getHours();
+    let tip = '';
+    if (energy === 'high') {
+        tip = '🔥 Peak energy! Crush your hardest task.';
+    } else if (energy === 'medium') {
+        tip = '⚡ Good focus. Tackle your priorities.';
+    } else {
+        tip = '😴 Take a break or do routine work.';
+    }
+    if (hour >= 10 && hour <= 11) {
+        tip += ' (10-11am is your best time!)';
+    } else if (hour >= 14 && hour <= 15) {
+        tip += ' (Post-lunch dip – do easy tasks)';
+    }
+    document.getElementById('energyTip').textContent = '💜 ' + tip;
+}
+
+// ================================================================
+//                       TIMER
+// ================================================================
+let timerInterval = null;
+let timerSeconds = 1500;
+let timerRunning = false;
+
+function updateTimerDisplay() {
+    const mins = Math.floor(timerSeconds / 60);
+    const secs = timerSeconds % 60;
+    const display = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    document.getElementById('timerDisplay').textContent = display;
+    document.getElementById('modalTimerDisplay').textContent = display;
+}
+
+function toggleTimer() {
+    if (timerRunning) {
+        clearInterval(timerInterval);
+        timerRunning = false;
+        document.getElementById('timerStart').textContent = '▶ Resume';
+        document.getElementById('modalTimerStart').textContent = '▶ Resume';
+        document.getElementById('timerStart').classList.remove('running');
+    } else {
+        if (timerSeconds === 0) {
+            timerSeconds = parseInt(document.getElementById('timerMinutes').value) * 60 || 1500;
+            updateTimerDisplay();
+        }
+        timerRunning = true;
+        document.getElementById('timerStart').textContent = '⏹ Stop';
+        document.getElementById('modalTimerStart').textContent = '⏹ Stop';
+        document.getElementById('timerStart').classList.add('running');
+        timerInterval = setInterval(() => {
+            timerSeconds--;
+            updateTimerDisplay();
+            if (timerSeconds === 0) {
+                clearInterval(timerInterval);
+                timerRunning = false;
+                document.getElementById('timerStart').textContent = '▶ Start';
+                document.getElementById('modalTimerStart').textContent = '▶ Start';
+                document.getElementById('timerStart').classList.remove('running');
+                showToast('dashToast', '⏰ Timer finished! Take a break.', 'success');
+                if ('Notification' in window && Notification.permission === 'granted') {
+                    new Notification('⏰ Timer Done!', { body: 'Great focus session!', icon: '🆘' });
+                }
+            }
+        }, 1000);
+    }
+}
+
+function resetTimer() {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    timerSeconds = parseInt(document.getElementById('timerMinutes').value) * 60 || 1500;
+    updateTimerDisplay();
+    document.getElementById('timerStart').textContent = '▶ Start';
+    document.getElementById('modalTimerStart').textContent = '▶ Start';
+    document.getElementById('timerStart').classList.remove('running');
+}
+
+function updateModalTimer() {
+    if (!timerRunning) {
+        timerSeconds = parseInt(document.getElementById('timerMinutes').value) * 60 || 1500;
+        updateTimerDisplay();
+    }
+}
+
+// ================================================================
+//                       TASK FUNCTIONS
+// ================================================================
+function getPendingTasks() {
+    const user = getCurrentUser();
+    if (!user) return [];
+    const tasks = getTasks();
+    return tasks.filter(t => t.userId === user.id && t.status === 'pending' && t.day === 'today');
+}
+
+function getAllTasks() {
+    const user = getCurrentUser();
+    if (!user) return [];
+    return getTasks().filter(t => t.userId === user.id);
+}
+
+function addTask(e) {
+    e.preventDefault();
+    const user = getCurrentUser();
+    if (!user) return;
+    const title = document.getElementById('taskTitle').value.trim();
+    const priority = document.getElementById('taskPriority').value;
+    const estimatedMinutes = parseInt(document.getElementById('taskMinutes').value) || 30;
+    const energyLevel = document.getElementById('taskEnergy').value;
+    const day = document.getElementById('taskDay').value;
+    if (!title) return;
+    const tasks = getTasks();
+    tasks.push({
+        id: Date.now(),
+        userId: user.id,
+        title,
+        priority,
+        estimatedMinutes,
+        energyLevel,
+        status: 'pending',
+        day: day,
+        deadline: null
+    });
+    saveTasks(tasks);
+    closeModal('taskModal');
+    document.getElementById('taskForm').reset();
+    renderDashboard();
+    showToast('dashToast', `✅ Task added: "${title}"`, 'success');
+}
+
+function completeTask(taskId) {
+    const tasks = getTasks();
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+        task.status = 'completed';
+        saveTasks(tasks);
+        renderDashboard();
+        showToast('dashToast', `🎉 Completed: "${task.title}"`, 'success');
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('🎉 Task Done!', { body: `Completed: ${task.title}`, icon: '✅' });
+        }
+    }
+}
+
+function deleteTask(taskId) {
+    if (!confirm('Delete this task?')) return;
+    let tasks = getTasks();
+    tasks = tasks.filter(t => t.id !== taskId);
+    saveTasks(tasks);
+    renderDashboard();
+    showToast('dashToast', '🗑️ Task deleted', 'info');
+}
+
+function snoozeTask(taskId) {
+    const tasks = getTasks();
+    const task = tasks.find(t => t.id === taskId);
+    if (task) {
+        task.day = 'tomorrow';
+        saveTasks(tasks);
+        renderDashboard();
+        showToast('dashToast', '⏰ Task moved to tomorrow', 'info');
+    }
+}
+
+// ================================================================
+//                       WEEKLY VIEW
+// ================================================================
+function renderWeeklyView() {
+    const tasks = getAllTasks();
+    const today = new Date();
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - today.getDay() + (today.getDay() === 0 ? -6 : 1));
+    
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const grid = document.getElementById('weeklyGrid');
+    let html = '';
+    let doneCount = 0;
+    
+    for (let i = 0; i < 7; i++) {
+        const date = new Date(weekStart);
+        date.setDate(weekStart.getDate() + i);
+        const dateStr = date.toISOString().split('T')[0];
+        const dayTasks = tasks.filter(t => {
+            const taskDate = new Date(t.createdAt || Date.now());
+            return taskDate.toISOString().split('T')[0] === dateStr || t.day === 'today' && i === 0;
+        });
+        const isToday = i === 0;
+        const done = dayTasks.filter(t => t.status === 'completed');
+        const pending = dayTasks.filter(t => t.status === 'pending');
+        doneCount += done.length;
+        const hasTasks = dayTasks.length > 0;
+        const allDone = hasTasks && done.length === dayTasks.length;
+        
+        html += `
+            <div class="weekly-day ${isToday ? 'today' : ''} ${allDone && hasTasks ? 'done' : ''}">
+                <div class="day-name">${days[i]}</div>
+                <div class="day-num">${date.getDate()}</div>
+                <div class="day-dots">${done.length > 0 ? '✅' : ''}${pending.length > 0 ? '⬜' : ''}</div>
+                <div class="day-tasks">${dayTasks.length > 0 ? `${done.length}/${dayTasks.length}` : '—'}</div>
+            </div>
+        `;
+    }
+    grid.innerHTML = html;
+    document.getElementById('weeklyDoneBadge').textContent = `(${doneCount} done)`;
+}
+
+// ================================================================
+//                       VOICE COMMANDS
+// ================================================================
+function sendVoiceCommand() {
+    const input = document.getElementById('voiceInput');
+    const command = input.value.trim();
+    if (!command) return;
+    const responseEl = document.getElementById('voiceResponse');
+    responseEl.classList.add('show');
+    
+    const lower = command.toLowerCase();
+    let response = '';
+    
+    if (lower.includes('add task') || lower.includes('add:')) {
+        const taskMatch = command.match(/add task:?\s*(.+)/i) || command.match(/add:\s*(.+)/i);
+        if (taskMatch) {
+            const title = taskMatch[1].trim();
+            const user = getCurrentUser();
+            if (user) {
+                const tasks = getTasks();
+                tasks.push({
+                    id: Date.now(),
+                    userId: user.id,
+                    title: title,
+                    priority: 'Medium',
+                    estimatedMinutes: 30,
+                    energyLevel: 'Medium',
+                    status: 'pending',
+                    day: 'today',
+                    deadline: null
+                });
+                saveTasks(tasks);
+                renderDashboard();
+                response = `✅ Task added: "${title}"`;
+            } else {
+                response = '❌ Please login first';
+            }
+        }
+    } else if (lower.includes('show') || lower.includes('list') || lower.includes('tasks')) {
+        const tasks = getPendingTasks();
+        if (tasks.length === 0) {
+            response = '🎉 No pending tasks!';
+        } else {
+            const list = tasks.map((t, i) => `${i+1}. ${t.title} (${t.priority} priority)`).join('\n');
+            response = `📋 Your tasks:\n${list}`;
+        }
+    } else if (lower.includes('complete')) {
+        const tasks = getPendingTasks();
+        if (tasks.length > 0) {
+            const task = tasks[0];
+            completeTask(task.id);
+            response = `✅ Completed: "${task.title}"`;
+        } else {
+            response = '🎉 No tasks to complete!';
+        }
+    } else if (lower.includes('timer') || lower.includes('focus')) {
+        if (timerRunning) {
+            response = '⏱️ Timer is running! Keep going!';
+        } else if (timerSeconds > 0) {
+            const mins = Math.floor(timerSeconds / 60);
+            response = `⏱️ Timer is set to ${mins} minutes. Say "start timer" to begin.`;
+        } else {
+            response = '⏱️ Set a timer with "set timer 25 minutes"';
+        }
+    } else if (lower.includes('set timer')) {
+        const match = command.match(/set timer\s+(\d+)/i);
+        if (match) {
+            const mins = parseInt(match[1]);
+            if (mins > 0 && mins <= 60) {
+                timerSeconds = mins * 60;
+                document.getElementById('timerMinutes').value = mins;
+                updateTimerDisplay();
+                response = `⏱️ Timer set to ${mins} minutes. Say "start timer" to begin.`;
+            }
+        }
+    } else if (lower.includes('start timer')) {
+        if (!timerRunning) {
+            toggleTimer();
+            response = '⏱️ Timer started! Focus!';
+        } else {
+            response = '⏱️ Timer is already running!';
+        }
+    } else if (lower.includes('stop timer')) {
+        if (timerRunning) {
+            toggleTimer();
+            response = '⏱️ Timer stopped.';
+        } else {
+            response = '⏱️ Timer is not running.';
+        }
+    } else {
+        response = '🎤 Try:\n• "Add task: Buy groceries"\n• "Show my tasks"\n• "Complete"\n• "Set timer 25"\n• "Start timer"';
+    }
+    
+    responseEl.textContent = response;
+    input.value = '';
+    setTimeout(() => responseEl.classList.remove('show'), 6000);
+}
+
+// ================================================================
+//                       PROFILE
+// ================================================================
+function updateProfile(e) {
+    e.preventDefault();
+    const user = getCurrentUser();
+    if (!user) return;
+    const users = getUsers();
+    const userIndex = users.findIndex(u => u.id === user.id);
+    if (userIndex === -1) return;
+    const fullName = document.getElementById('profileName').value.trim();
+    const email = document.getElementById('profileEmail').value.trim();
+    const password = document.getElementById('profilePassword').value.trim();
+    users[userIndex].fullName = fullName;
+    users[userIndex].email = email;
+    if (password) users[userIndex].password = password;
+    saveUsers(users);
+    setCurrentUser(users[userIndex]);
+    document.getElementById('userNameDisplay').textContent = fullName;
+    closeModal('profileModal');
+    document.getElementById('profileForm').reset();
+    showToast('dashToast', '✅ Profile updated!', 'success');
+}
+
+// ================================================================
+//                       MODAL HELPERS
+// ================================================================
+function openModal(id) {
+    document.getElementById(id).classList.add('active');
+}
+function closeModal(id) {
+    document.getElementById(id).classList.remove('active');
+}
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+        if (e.target === this) this.classList.remove('active');
+    });
+});
+
+// ================================================================
+//                       RENDER DASHBOARD
+// ================================================================
+function renderDashboard() {
+    const user = getCurrentUser();
+    if (!user) return;
+    
+    const tasks = getPendingTasks();
+    const taskList = document.getElementById('taskList');
+    document.getElementById('taskCountBadge').textContent = `(${tasks.length})`;
+    
+    if (tasks.length === 0) {
+        taskList.innerHTML = '<div class="empty-state">✨ No tasks. Tap + to add one!</div>';
+    } else {
+        const topTasks = tasks.slice(0, 5);
+        taskList.innerHTML = topTasks.map(task => {
+            const priorityColor = task.priority === 'High' ? '#ef4444' : task.priority === 'Medium' ? '#f59e0b' : '#34d399';
+            const energyIcon = task.energyLevel === 'High' ? '🔥' : task.energyLevel === 'Medium' ? '⚡' : '😴';
+            return `
+                <div class="task-item" style="border-left-color: ${priorityColor};">
+                    <div class="info">
+                        <div class="title">${task.title}</div>
+                        <div class="meta">
+                            ⏱️ ${task.estimatedMinutes} min · ${energyIcon} ${task.energyLevel} · ${task.priority}
+                            ${task.day === 'tomorrow' ? ' · 📅 Tomorrow' : ''}
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn-done" onclick="completeTask(${task.id})">✅</button>
+                        <button class="btn-del" onclick="deleteTask(${task.id})">🗑️</button>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    const priorityCard = document.getElementById('priorityContent');
+    if (tasks.length > 0) {
+        const next = tasks[0];
+        const energyIcon = next.energyLevel === 'High' ? '🔥 High' : next.energyLevel === 'Medium' ? '⚡ Medium' : '😴 Low';
+        priorityCard.innerHTML = `
+            <span class="badge badge-${next.priority.toLowerCase()}">${next.priority}</span>
+            <div class="title">${next.title}</div>
+            <div class="meta">
+                ⏱️ ${next.estimatedMinutes} min · ${energyIcon} Energy
+                ${next.day === 'tomorrow' ? ' · 📅 Tomorrow' : ' · Today'}
+            </div>
+            <div class="actions">
+                <button class="btn-start" onclick="completeTask(${next.id})">✅ Start Now</button>
+                <button class="btn-snooze" onclick="snoozeTask(${next.id})">⏰ Snooze</button>
+            </div>
+        `;
+    } else {
+        priorityCard.innerHTML = `
+            <div style="text-align:center; padding:12px 0;">
+                <div style="font-size:2.5rem;">🎉</div>
+                <div style="color:#b8a8d8;">All done! Add a task or take a break.</div>
+            </div>
+        `;
+    }
+    
+    const totalMinutes = tasks.reduce((sum, t) => sum + (t.estimatedMinutes || 0), 0);
+    const hours = Math.floor(totalMinutes / 60);
+    const minutes = totalMinutes % 60;
+    document.getElementById('focusTime').textContent = `${hours}h ${minutes}m`;
+    document.getElementById('taskCount').textContent = `${tasks.length} tasks`;
+    
+    renderWeeklyView();
+    updateEnergyTip();
+}
+
+// ================================================================
+//                       INIT
+// ================================================================
+const currentUser = getCurrentUser();
+if (currentUser) {
+    showPage('dashboardPage');
+    document.getElementById('userNameDisplay').textContent = currentUser.fullName;
+    renderDashboard();
+    document.getElementById('profileName').value = currentUser.fullName || '';
+    document.getElementById('profileEmail').value = currentUser.email || '';
+    checkNotificationPermission();
+    checkForMorningReminder();
+} else {
+    showPage('loginPage');
+}
+
+const savedEnergy = localStorage.getItem('thelp_energy');
+if (savedEnergy) {
+    document.querySelectorAll('.energy-buttons button').forEach(b => b.classList.remove('active'));
+    const btn = document.getElementById(`energy-${savedEnergy}`);
+    if (btn) btn.classList.add('active');
+    updateEnergyTip();
+}
+
+setInterval(checkForMorningReminder, 3600000);
+</script>
+
+</body>
+</html>
